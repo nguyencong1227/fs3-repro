@@ -1,0 +1,18 @@
+# Môi trường tham khảo (máy thí nghiệm: Python 3.11, Linux aarch64, chạy CPU).
+# conda env create -f environment.yml && conda activate fs3
+# pip install --no-deps -r requirements/widedeep.txt && pip install -e ".[baselines,dev]"
+name: fs3
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy==1.26.4
+      - pandas==1.5.3
+      - scipy==1.13.1
+      - scikit-learn==1.2.2
+      - pyarrow==26.0.0
+      - PyYAML==6.0.3
+      - torch==2.14.1
+      - faiss-cpu==1.15.1
+      - pytorch-metric-learning==2.1.0

@@ -1,0 +1,171 @@
+# Chuẩn bị dữ liệu: tạo split + huấn luyện encoder Pha 1.
+# Biến môi trường: DATA_DIR (split đã chuẩn bị; EHMS của tác giả đặt ở ${DATA_DIR}/dataset và ${DATA_DIR}/pretrain/Tabmlp_EM70.pt),
+# RAW_DIR (CSV gốc), THREADS (mặc định 6). Chạy: fs3 exp configs/data_prep.yaml [--only iiot_strat ...]
+# Thứ tự quan trọng: bot_noip/noipport cần data_bot; iiot_p1e* cần data_iiot; iiot_timecls_p1e0 cần data_iiot_timecls.
+experiments:
+- name: iiot_strat
+  cmd: prepare
+  note: IIoT chia phân tầng 80/20 rồi 90/10 (rs=42) + Pha 1 5 epoch [data_iiot]
+  args:
+    dataset: iiot
+    stage: both
+    split: strat
+    csv: ${RAW_DIR}/WUSTL-IIoT-2021/wustl_iiot_2021.csv
+    out_dir: ${DATA_DIR}/data_iiot
+    epochs: 5
+    bs: 1024
+    threads: ${THREADS:-6}
+    name: Tabmlp_IIoT100.pt
+- name: bot_strat
+  cmd: prepare
+  note: BoT-IoT 5% 10-best, tự chia phân tầng 80/20 rồi 80/20 + Pha 1 5 epoch [data_bot]
+  args:
+    dataset: bot
+    stage: both
+    split: strat
+    csv: ${RAW_DIR}/BoT-IoT/UNSW_2018_IoT_Botnet_Final_10_Best.csv
+    out_dir: ${DATA_DIR}/data_bot
+    epochs: 5
+    bs: 1024
+    threads: ${THREADS:-6}
+- name: iiot_time
+  cmd: prepare
+  note: IIoT chia thời gian toàn cục (test chỉ còn normal — suy biến)
+  args:
+    dataset: iiot
+    stage: both
+    split: time
+    csv: ${RAW_DIR}/WUSTL-IIoT-2021/wustl_iiot_2021.csv
+    out_dir: ${DATA_DIR}/data_iiot_time
+    epochs: 5
+    bs: 1024
+    threads: ${THREADS:-6}
+- name: iiot_timecls
+  cmd: prepare
+  note: IIoT chia thời gian trong từng lớp (khớp Bảng 2)
+  args:
+    dataset: iiot
+    stage: both
+    split: time_class
+    csv: ${RAW_DIR}/WUSTL-IIoT-2021/wustl_iiot_2021.csv
+    out_dir: ${DATA_DIR}/data_iiot_timecls
+    epochs: 5
+    bs: 1024
+    threads: ${THREADS:-6}
+- name: ehms_ownp1
+  cmd: prepare
+  note: EHMS split tác giả, Pha 1 tự huấn luyện (TabMlp 200-70, 50 epoch), đủ cột
+  args:
+    dataset: ehms
+    stage: both
+    from_dir: ${DATA_DIR}/dataset
+    out_dir: ${DATA_DIR}/data_ehms_ownp1
+    hidden:
+    - 200
+    - 70
+    epochs: 50
+    bs: 128
+    threads: ${THREADS:-6}
+- name: ehms_noleak
+  cmd: prepare
+  note: EHMS bỏ SrcAddr/DstAddr/SrcMac/DstMac + Pha 1 tự huấn luyện
+  args:
+    dataset: ehms
+    stage: both
+    from_dir: ${DATA_DIR}/dataset
+    out_dir: ${DATA_DIR}/data_ehms_noleak
+    drop:
+    - SrcAddr
+    - DstAddr
+    - SrcMac
+    - DstMac
+    hidden:
+    - 200
+    - 70
+    epochs: 50
+    bs: 128
+    threads: ${THREADS:-6}
+- name: ehms_permmac
+  cmd: permute
+  note: 'EHMS: hoán vị SrcMac (default_rng(0) chung, train->valtest->test)'
+  args:
+    src_dir: ${DATA_DIR}/dataset
+    out_dir: ${DATA_DIR}/data_ehms_permmac
+    cols:
+    - SrcMac
+    seed: 0
+- name: bot_noip
+  cmd: prepare
+  note: BoT bỏ saddr/daddr (13 đặc trưng) + Pha 1 lại
+  args:
+    dataset: bot
+    stage: both
+    from_dir: ${DATA_DIR}/data_bot
+    out_dir: ${DATA_DIR}/data_bot_noip
+    drop:
+    - saddr
+    - daddr
+    epochs: 5
+    bs: 1024
+    threads: ${THREADS:-6}
+- name: bot_noipport
+  cmd: prepare
+  note: BoT bỏ saddr/daddr/sport/dport (11 đặc trưng) + Pha 1 lại
+  args:
+    dataset: bot
+    stage: both
+    from_dir: ${DATA_DIR}/data_bot
+    out_dir: ${DATA_DIR}/data_bot_noipport
+    drop:
+    - saddr
+    - daddr
+    - sport
+    - dport
+    epochs: 5
+    bs: 1024
+    threads: ${THREADS:-6}
+- name: iiot_p1e1
+  cmd: prepare
+  note: IIoT phân tầng, encoder Pha 1 chỉ 1 epoch
+  args:
+    dataset: iiot
+    stage: both
+    from_dir: ${DATA_DIR}/data_iiot
+    out_dir: ${DATA_DIR}/data_iiot_p1e1
+    epochs: 1
+    bs: 1024
+    threads: ${THREADS:-6}
+- name: iiot_p1e0
+  cmd: prepare
+  note: IIoT phân tầng, encoder Pha 1 không huấn luyện
+  args:
+    dataset: iiot
+    stage: both
+    from_dir: ${DATA_DIR}/data_iiot
+    out_dir: ${DATA_DIR}/data_iiot_p1e0
+    epochs: 0
+    bs: 1024
+    threads: ${THREADS:-6}
+- name: iiot_timecls_p1e0
+  cmd: prepare
+  note: IIoT thời gian/lớp, encoder Pha 1 không huấn luyện
+  args:
+    dataset: iiot
+    stage: both
+    from_dir: ${DATA_DIR}/data_iiot_timecls
+    out_dir: ${DATA_DIR}/data_iiot_timecls_p1e0
+    epochs: 0
+    threads: ${THREADS:-6}
+- name: bot_official
+  cmd: prepare
+  note: 'CHƯA CHẠY: cần file _10_best_Training.csv / _Testing.csv chính thức'
+  args:
+    dataset: bot
+    stage: both
+    split: official
+    train_csv: ${RAW_DIR}/BoT-IoT/UNSW_2018_IoT_Botnet_Final_10_best_Training.csv
+    test_csv: ${RAW_DIR}/BoT-IoT/UNSW_2018_IoT_Botnet_Final_10_best_Testing.csv
+    out_dir: ${DATA_DIR}/data_bot_official
+    epochs: 5
+    bs: 1024
+    threads: ${THREADS:-6}

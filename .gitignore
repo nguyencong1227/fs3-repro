@@ -1,0 +1,21 @@
+# dữ liệu và kết quả chạy (không đưa vào git)
+/data/
+/runs*/
+/results/tong_hop/
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+*.parquet
+*.npy
+*.npz
+*.log
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/

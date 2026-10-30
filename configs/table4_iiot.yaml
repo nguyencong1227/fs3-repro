@@ -1,0 +1,217 @@
+# Bảng 4 (và Bảng 5) — FS3 trên WUSTL-IIoT. runs/: lần 1 (repro_run.sh); runs2/: mở rộng (repro_run_ext.sh);
+# runs3/: lần cố gắng khớp bài tháng 10/2026 (jobA, jobD). k_list/t_list: biến thể k và t tính từ cùng một lần tìm kiếm FAISS.
+experiments:
+- name: iiot_fit_once
+  cmd: run
+  note: IIoT phân tầng, fit_once
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot
+    pretrained: ${DATA_DIR}/data_iiot/Tabmlp_IIoT100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs/iiot_fit_once.jsonl
+- name: iiot_faithful
+  cmd: run
+  note: IIoT phân tầng, tiền xử lý tác giả (kiểm tra độ nhạy mục 8; tham số suy ra từ JSONL/báo cáo)
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot
+    pretrained: ${DATA_DIR}/data_iiot/Tabmlp_IIoT100.pt
+    prep: faithful
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs/iiot_faithful.jsonl
+- name: iiot_time
+  cmd: run
+  note: IIoT chia thời gian toàn cục (suy biến)
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot_time
+    pretrained: ${DATA_DIR}/data_iiot_time/Tabmlp_iiot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/iiot_time.jsonl
+- name: iiot_timecls
+  cmd: run
+  note: IIoT chia thời gian trong từng lớp, fit_once
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    pretrained: ${DATA_DIR}/data_iiot_timecls/Tabmlp_iiot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/iiot_timecls.jsonl
+- name: iiot_auth
+  cmd: run
+  note: '[10/2026 A1] phân tầng + tiền xử lý tác giả + LabelEncode Sport/Dport'
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot
+    pretrained: ${DATA_DIR}/data_iiot/Tabmlp_IIoT100.pt
+    prep: faithful
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    port_cols:
+    - Sport
+    - Dport
+    tag: iiot_auth
+    k_list: &id001
+    - 1
+    - 3
+    - 10
+    - 20
+    t_list: &id002
+    - 0.001
+    - 0.0001
+    - 1.0e-06
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/iiot_auth.jsonl
+- name: iiot_p1e1
+  cmd: run
+  note: '[10/2026 A2] encoder Pha 1 1 epoch'
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot_p1e1
+    pretrained: ${DATA_DIR}/data_iiot_p1e1/Tabmlp_iiot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    tag: iiot_p1e1
+    k_list: *id001
+    t_list: *id002
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/iiot_p1e1.jsonl
+- name: iiot_p1e0
+  cmd: run
+  note: '[10/2026 A2] encoder Pha 1 không huấn luyện'
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot_p1e0
+    pretrained: ${DATA_DIR}/data_iiot_p1e0/Tabmlp_iiot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    tag: iiot_p1e0
+    k_list: *id001
+    t_list: *id002
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/iiot_p1e0.jsonl
+- name: iiot_fssub
+  cmd: run
+  note: '[10/2026 A3] tập few-shot lấy từ 20% train'
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot
+    pretrained: ${DATA_DIR}/data_iiot/Tabmlp_IIoT100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    fs_from_sub: true
+    tag: iiot_fssub
+    k_list: *id001
+    t_list: *id002
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/iiot_fssub.jsonl
+- name: iiot_timecls_auth
+  cmd: run
+  note: '[10/2026 A4] thời gian/lớp + tiền xử lý tác giả đầy đủ (cấu hình gần bài nhất)'
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    pretrained: ${DATA_DIR}/data_iiot_timecls/Tabmlp_iiot100.pt
+    prep: faithful
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    port_cols:
+    - Sport
+    - Dport
+    tag: iiot_timecls_auth
+    k_list: *id001
+    t_list: *id002
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/iiot_timecls_auth.jsonl
+- name: iiot_timecls_auth_p1e0
+  cmd: run
+  note: '[10/2026 A5] thời gian/lớp + tác giả + encoder không huấn luyện'
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot_timecls_p1e0
+    pretrained: ${DATA_DIR}/data_iiot_timecls_p1e0/Tabmlp_iiot100.pt
+    prep: faithful
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    port_cols:
+    - Sport
+    - Dport
+    tag: iiot_timecls_auth_p1e0
+    k_list: *id001
+    t_list: *id002
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/iiot_timecls_auth_p1e0.jsonl
+- name: iiot_timecls_faithful
+  cmd: run
+  note: '[10/2026 D3] thời gian/lớp + TabPreprocessor riêng từng tập, không LabelEncode port'
+  args:
+    dataset: iiot
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    pretrained: ${DATA_DIR}/data_iiot_timecls/Tabmlp_iiot100.pt
+    prep: faithful
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    tag: iiot_timecls_faithful
+    k_list: *id001
+    t_list: *id002
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/iiot_timecls_faithful.jsonl

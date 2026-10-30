@@ -1,0 +1,120 @@
+# Bảng 4 (và Bảng 5) — FS3 trên BoT-IoT (5% 10-best, tự chia phân tầng vì file gộp không cho biết dòng thuộc Testing chính thức).
+experiments:
+- name: bot_fit_once
+  cmd: run
+  note: BoT phân tầng 15 đặc trưng, fit_once
+  args:
+    dataset: bot
+    data_dir: ${DATA_DIR}/data_bot
+    pretrained: ${DATA_DIR}/data_bot/Tabmlp_bot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs/bot_fit_once.jsonl
+- name: bot_noip
+  cmd: run
+  note: BoT bỏ saddr/daddr
+  args:
+    dataset: bot
+    data_dir: ${DATA_DIR}/data_bot_noip
+    pretrained: ${DATA_DIR}/data_bot_noip/Tabmlp_bot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/bot_noip.jsonl
+- name: bot_noipport
+  cmd: run
+  note: BoT bỏ saddr/daddr/sport/dport
+  args:
+    dataset: bot
+    data_dir: ${DATA_DIR}/data_bot_noipport
+    pretrained: ${DATA_DIR}/data_bot_noipport/Tabmlp_bot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/bot_noipport.jsonl
+- name: bot_auth
+  cmd: run
+  note: '[10/2026 C3/E] tiền xử lý tác giả + LabelEncode sport/dport riêng từng tập (3 lần/shot)'
+  args:
+    dataset: bot
+    data_dir: ${DATA_DIR}/data_bot
+    pretrained: ${DATA_DIR}/data_bot/Tabmlp_bot100.pt
+    prep: faithful
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 3
+    val_max: 1306
+    port_cols:
+    - sport
+    - dport
+    tag: bot_auth
+    k_list: &id001
+    - 1
+    - 3
+    - 10
+    - 20
+    t_list: &id002
+    - 0.001
+    - 0.0001
+    - 1.0e-06
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bot_auth.jsonl
+- name: bot_le
+  cmd: run
+  note: '[10/2026 F] fit_once nhưng LabelEncode sport/dport/saddr/daddr riêng từng tập (3 lần/shot)'
+  args:
+    dataset: bot
+    data_dir: ${DATA_DIR}/data_bot
+    pretrained: ${DATA_DIR}/data_bot/Tabmlp_bot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 3
+    val_max: 1306
+    le_perset: true
+    port_cols:
+    - sport
+    - dport
+    - saddr
+    - daddr
+    tag: bot_le
+    k_list: *id001
+    t_list: *id002
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bot_le.jsonl
+- name: bot_official
+  cmd: run
+  note: 'CHƯA CHẠY: split chính thức Training/Testing'
+  args:
+    dataset: bot
+    data_dir: ${DATA_DIR}/data_bot_official
+    pretrained: ${DATA_DIR}/data_bot_official/Tabmlp_bot100.pt
+    prep: fit_once
+    t: 1.0e-05
+    shots:
+    - 5
+    - 10
+    runs: 5
+    val_max: 1306
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/bot_official.jsonl

@@ -1,0 +1,78 @@
+# Bảng 4 (và dữ liệu cho Bảng 5) — FS3 trên WUSTL-EHMS. Tham số lấy đúng từ repro_run.sh / repro_run_ext.sh.
+# Cần: configs/data_prep.yaml (ehms_ownp1, ehms_noleak, ehms_permmac) cho 3 thí nghiệm cuối.
+experiments:
+- name: ehms_faithful
+  cmd: run
+  note: EHMS, tiền xử lý y hệt tác giả (fit riêng từng tập), 20 lần/shot
+  args:
+    dataset: ehms
+    data_dir: ${DATA_DIR}/dataset
+    pretrained: ${DATA_DIR}/pretrain/Tabmlp_EM70.pt
+    prep: faithful
+    t: 0.0001
+    shots:
+    - 5
+    - 10
+    runs: 20
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs/ehms20_faithful.jsonl
+- name: ehms_fit_once
+  cmd: run
+  note: EHMS, tiền xử lý fit một lần trên train (kết quả chính), 20 lần/shot
+  args:
+    dataset: ehms
+    data_dir: ${DATA_DIR}/dataset
+    pretrained: ${DATA_DIR}/pretrain/Tabmlp_EM70.pt
+    prep: fit_once
+    t: 0.0001
+    shots:
+    - 5
+    - 10
+    runs: 20
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs/ehms20_fit_once.jsonl
+- name: ehms_ownp1
+  cmd: run
+  note: EHMS, Pha 1 tự huấn luyện, đủ cột (đối chứng)
+  args:
+    dataset: ehms
+    data_dir: ${DATA_DIR}/data_ehms_ownp1
+    pretrained: ${DATA_DIR}/data_ehms_ownp1/Tabmlp_ehms100.pt
+    prep: fit_once
+    t: 0.0001
+    shots:
+    - 5
+    - 10
+    runs: 20
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/ehms_ownp1.jsonl
+- name: ehms_noleak
+  cmd: run
+  note: EHMS bỏ MAC/IP, Pha 1 tự huấn luyện
+  args:
+    dataset: ehms
+    data_dir: ${DATA_DIR}/data_ehms_noleak
+    pretrained: ${DATA_DIR}/data_ehms_noleak/Tabmlp_ehms100.pt
+    prep: fit_once
+    t: 0.0001
+    shots:
+    - 5
+    - 10
+    runs: 20
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/ehms_noleak.jsonl
+- name: ehms_permmac
+  cmd: run
+  note: EHMS encoder gốc tác giả, SrcMac bị hoán vị
+  args:
+    dataset: ehms
+    data_dir: ${DATA_DIR}/data_ehms_permmac
+    pretrained: ${DATA_DIR}/pretrain/Tabmlp_EM70.pt
+    prep: fit_once
+    t: 0.0001
+    shots:
+    - 5
+    - 10
+    runs: 20
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs2/ehms_permmac.jsonl

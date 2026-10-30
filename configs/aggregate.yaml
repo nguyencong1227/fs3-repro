@@ -1,0 +1,13 @@
+# Tổng hợp kết quả (Bảng 4, Bảng 5 = các dòng phase1_ssl / phase2_finetuned / phase3_fs3 của cùng các lần chạy FS3).
+experiments:
+- name: agg_all
+  cmd: aggregate
+  note: Tổng hợp mọi JSONL (Bảng 4 + Bảng 5 + baseline) -> results/tong_hop
+  args:
+    inputs:
+    - ${OUT_DIR}/runs
+    - ${OUT_DIR}/runs2
+    - ${OUT_DIR}/runs_bl
+    - ${OUT_DIR}/runs3
+    out_dir: results/tong_hop
+    verbose: true

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fs3-repro"
+version = "0.1.0"
+description = "Tái hiện FS3 (ACSAC 2023): few-shot + tự giám sát cho phát hiện xâm nhập IoT"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "congnc" }]
+requires-python = ">=3.10"
+# Phiên bản ghim theo pip freeze của môi trường đã sinh các kết quả (Python 3.11, aarch64).
+# torch trên máy thí nghiệm là bản 2.14.1+cu130 (chạy CPU). pytorch-widedeep 1.2.1 cài riêng với --no-deps
+# (xem requirements/widedeep.txt) vì metadata của nó xung đột với torch/pandas mới.
+dependencies = [
+  "numpy==1.26.4",
+  "pandas==1.5.3",
+  "scipy==1.13.1",
+  "scikit-learn==1.2.2",
+  "pyarrow==26.0.0",
+  "PyYAML==6.0.3",
+  "torch==2.14.1",
+  "faiss-cpu==1.15.1",
+  "pytorch-metric-learning==2.1.0",
+]
+
+[project.optional-dependencies]
+baselines = ["imbalanced-learn==0.12.4", "ctgan==0.12.1", "rdt==2.0.0", "Faker==40.43.0"]
+dev = ["pytest"]
+
+[project.scripts]
+fs3 = "fs3.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

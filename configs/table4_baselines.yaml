@@ -1,0 +1,845 @@
+# Bảng 4 — 13 baseline (+ DBN-IDS-fcfix). Cần env có imbalanced-learn + ctgan (pip install -e ".[baselines]").
+# runs_bl/: lần mở rộng (repro_run_ext.sh baselines); runs3/: tháng 10/2026 (jobB1, jobB2, jobC, jobD).
+# Cache CTGAN/DBN ghi cạnh file --out (ctgan_<setting>.parquet, dbn_<setting>.pt) và được dùng lại.
+experiments:
+- name: bl_ehms
+  cmd: baselines
+  note: EHMS đủ cột, 13 baseline + fcfix
+  args:
+    data_dir: ${DATA_DIR}/dataset
+    dataset: ehms
+    setting: ehms
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs_bl/bl_ehms.jsonl
+- name: bl_ehms_noleak
+  cmd: baselines
+  note: EHMS bỏ MAC/IP
+  args:
+    data_dir: ${DATA_DIR}/data_ehms_noleak
+    dataset: ehms
+    setting: ehms_noleak
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs_bl/bl_ehms_noleak.jsonl
+- name: bl_iiot_strat
+  cmd: baselines
+  note: IIoT phân tầng
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs_bl/bl_iiot_strat.jsonl
+- name: bl_iiot_timecls
+  cmd: baselines
+  note: IIoT thời gian/lớp
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs_bl/bl_iiot_timecls.jsonl
+- name: bl_iiot_time
+  cmd: baselines
+  note: IIoT thời gian toàn cục (suy biến)
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_time
+    dataset: iiot
+    setting: iiot_time
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs_bl/bl_iiot_time.jsonl
+- name: bl_bot_strat
+  cmd: baselines
+  note: BoT phân tầng
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs_bl/bl_bot_strat.jsonl
+- name: B1_iiot_strat_le
+  cmd: baselines
+  note: '[10/2026 B1] chỉ LabelEncode Sport/Dport riêng từng tập'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_le
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    perset_le:
+    - Sport
+    - Dport
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B1_iiot_strat_np
+  cmd: baselines
+  note: '[10/2026 B1] chỉ chuẩn hoá riêng từng tập'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_np
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B1_iiot_strat_auth
+  cmd: baselines
+  note: '[10/2026 B1] tiền xử lý tác giả đầy đủ'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - FNN-RND
+    - FNN-Dice
+    - DBN-IDS
+    - DBN-IDS-fcfix
+    - CNN-Focal
+    perset_le: &id001
+    - Sport
+    - Dport
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B2_iiot_strat_auth_s43
+  cmd: baselines
+  note: '[10/2026 B2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth
+    methods:
+    - FNN-ORG
+    - FNN-Focal
+    seed: 43
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B2_iiot_strat_auth_s44
+  cmd: baselines
+  note: '[10/2026 B2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth
+    methods:
+    - FNN-ORG
+    - FNN-Focal
+    seed: 44
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B2_iiot_strat_auth_s45
+  cmd: baselines
+  note: '[10/2026 B2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth
+    methods:
+    - FNN-ORG
+    - FNN-Focal
+    seed: 45
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B2_iiot_strat_auth_s46
+  cmd: baselines
+  note: '[10/2026 B2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth
+    methods:
+    - FNN-ORG
+    - FNN-Focal
+    seed: 46
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_bs32e2_s42
+  cmd: baselines
+  note: '[10/2026 B3] batch 32, 2 epoch, không dừng sớm'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_bs32e2
+    methods:
+    - FNN-ORG
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 42
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_auth_bs32e2_s42
+  cmd: baselines
+  note: '[10/2026 B3] như trên + tiền xử lý tác giả'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth_bs32e2
+    methods:
+    - FNN-ORG
+    perset_le:
+    - Sport
+    - Dport
+    norm_perset: true
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 42
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_bs32e2_s43
+  cmd: baselines
+  note: '[10/2026 B3] batch 32, 2 epoch, không dừng sớm'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_bs32e2
+    methods:
+    - FNN-ORG
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 43
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_auth_bs32e2_s43
+  cmd: baselines
+  note: '[10/2026 B3] như trên + tiền xử lý tác giả'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth_bs32e2
+    methods:
+    - FNN-ORG
+    perset_le:
+    - Sport
+    - Dport
+    norm_perset: true
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 43
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_bs32e2_s44
+  cmd: baselines
+  note: '[10/2026 B3] batch 32, 2 epoch, không dừng sớm'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_bs32e2
+    methods:
+    - FNN-ORG
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 44
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_auth_bs32e2_s44
+  cmd: baselines
+  note: '[10/2026 B3] như trên + tiền xử lý tác giả'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth_bs32e2
+    methods:
+    - FNN-ORG
+    perset_le:
+    - Sport
+    - Dport
+    norm_perset: true
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 44
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_bs32e2_s45
+  cmd: baselines
+  note: '[10/2026 B3] batch 32, 2 epoch, không dừng sớm'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_bs32e2
+    methods:
+    - FNN-ORG
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 45
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_auth_bs32e2_s45
+  cmd: baselines
+  note: '[10/2026 B3] như trên + tiền xử lý tác giả'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth_bs32e2
+    methods:
+    - FNN-ORG
+    perset_le:
+    - Sport
+    - Dport
+    norm_perset: true
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 45
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_bs32e2_s46
+  cmd: baselines
+  note: '[10/2026 B3] batch 32, 2 epoch, không dừng sớm'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_bs32e2
+    methods:
+    - FNN-ORG
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 46
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B3_iiot_strat_auth_bs32e2_s46
+  cmd: baselines
+  note: '[10/2026 B3] như trên + tiền xử lý tác giả'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot
+    dataset: iiot
+    setting: iiot_strat_auth_bs32e2
+    methods:
+    - FNN-ORG
+    perset_le:
+    - Sport
+    - Dport
+    norm_perset: true
+    bs: 32
+    max_epochs: 2
+    no_early: true
+    seed: 46
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B4_iiot_timecls_auth
+  cmd: baselines
+  note: '[10/2026 B4] thời gian/lớp + tiền xử lý tác giả'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls_auth
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: B2b_bot_strat_le
+  cmd: baselines
+  note: '[10/2026 jobB2] BoT LabelEncode IP/port riêng từng tập'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_le
+    methods:
+    - FNN-ORG
+    perset_le: &id003
+    - sport
+    - dport
+    - saddr
+    - daddr
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: B2b_bot_strat_np
+  cmd: baselines
+  note: '[10/2026 jobB2] BoT chuẩn hoá riêng từng tập'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_np
+    methods:
+    - FNN-ORG
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: B2b_bot_strat_auth
+  cmd: baselines
+  note: '[10/2026 jobB2] BoT tiền xử lý tác giả đầy đủ'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - FNN-ORG
+    - FNN-Focal
+    - DBN-IDS-fcfix
+    - DBN-IDS
+    - CNN-ORG
+    - CNN-Focal
+    - FNN-RND
+    perset_le: &id002
+    - sport
+    - dport
+    - saddr
+    - daddr
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: B2b_bot_strat_auth_s43
+  cmd: baselines
+  note: '[10/2026 jobB2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - FNN-ORG
+    seed: 43
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: B2b_bot_strat_auth_s44
+  cmd: baselines
+  note: '[10/2026 jobB2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - FNN-ORG
+    seed: 44
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C1_bot_strat_le
+  cmd: baselines
+  note: '[10/2026 C1] BoT LabelEncode riêng, đủ phương pháp nhanh'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_le
+    methods:
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    - CNN-RND
+    - FNN-Dice
+    - CNN-Dice
+    - DBN-IDS
+    - DBN-IDS-fcfix
+    - FNN-CTGANSamp
+    - CNN-CTGANSamp
+    perset_le: *id003
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C1_bot_strat_auth
+  cmd: baselines
+  note: '[10/2026 C1] BoT tác giả, phần còn lại'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - CNN-RND
+    - FNN-Dice
+    - CNN-Dice
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_le_s43
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_le
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 43
+    perset_le: *id003
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_auth_s43
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 43
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_le_s44
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_le
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 44
+    perset_le: *id003
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_auth_s44
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 44
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_le_s45
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_le
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 45
+    perset_le: *id003
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_auth_s45
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 45
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_le_s46
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_le
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 46
+    perset_le: *id003
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_auth_s46
+  cmd: baselines
+  note: '[10/2026 C2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 46
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_auth_fnn_s45
+  cmd: baselines
+  note: '[10/2026 C2] FNN-ORG seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - FNN-ORG
+    seed: 45
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: C2_bot_strat_auth_fnn_s46
+  cmd: baselines
+  note: '[10/2026 C2] FNN-ORG seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_bot
+    dataset: bot
+    setting: bot_strat_auth
+    methods:
+    - FNN-ORG
+    seed: 46
+    perset_le: *id002
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_bot.jsonl
+- name: D1_iiot_timecls_auth
+  cmd: baselines
+  note: '[10/2026 D1] thời gian/lớp + tác giả, các baseline còn lại'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls_auth
+    methods:
+    - CNN-RND
+    - FNN-Dice
+    - CNN-Dice
+    - DBN-IDS
+    - DBN-IDS-fcfix
+    - PB-DID
+    - FNN-CTGANSamp
+    - CNN-CTGANSamp
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: D2_iiot_timecls_auth_s43
+  cmd: baselines
+  note: '[10/2026 D2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls_auth
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 43
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: D2_iiot_timecls_auth_s44
+  cmd: baselines
+  note: '[10/2026 D2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls_auth
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 44
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: D2_iiot_timecls_auth_s45
+  cmd: baselines
+  note: '[10/2026 D2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls_auth
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 45
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: D2_iiot_timecls_auth_s46
+  cmd: baselines
+  note: '[10/2026 D2] seed bổ sung'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls_auth
+    methods:
+    - FNN-ORG
+    - CNN-ORG
+    - FNN-Focal
+    - CNN-Focal
+    - FNN-RND
+    seed: 46
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: D4_iiot_timecls_auth_bilstm
+  cmd: baselines
+  note: '[10/2026 D4] CNN-BiLSTM (chậm, ~giờ)'
+  args:
+    data_dir: ${DATA_DIR}/data_iiot_timecls
+    dataset: iiot
+    setting: iiot_timecls_auth
+    methods:
+    - CNN-BiLSTM
+    perset_le: *id001
+    norm_perset: true
+    aux_dir: ${DATA_DIR}/dataset
+    aux_dataset: ehms
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs3/bl_iiot.jsonl
+- name: bl_bot_official
+  cmd: baselines
+  note: 'CHƯA CHẠY: BoT split chính thức'
+  args:
+    data_dir: ${DATA_DIR}/data_bot_official
+    dataset: bot
+    setting: bot_official
+    aux_dir: ${DATA_DIR}/data_iiot
+    aux_dataset: iiot
+    threads: ${THREADS:-6}
+    out: ${OUT_DIR}/runs_bl/bl_bot_official.jsonl
